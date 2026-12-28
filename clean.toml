@@ -1,0 +1,4 @@
+# What this clean repository allows and what stays empty here.
+folders = [".", ".ci", "LICENSES"]
+types = ["md", "sh", "toml", "txt"]
+works = ["context", "exemplars", "rules"]
