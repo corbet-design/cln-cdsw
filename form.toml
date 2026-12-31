@@ -1,0 +1,757 @@
+# What can be decided for web pages and small sites. The layout is described in cds/docs/LAYOUT.md.
+contract = 1
+category = "web"
+shape = "fields"
+about = "How a web page or small site is composed: first screen, section layout, measure, repeating frame, actions, proof, media, delivery weight, and sharing previews."
+
+[[group]]
+id = "essence"
+about = "What makes this web composition recognisable at a glance. Filling only these three gives a usable entry."
+
+[[group]]
+id = "frame"
+about = "Linked visual and UI bases, page role, content width, prose measure, and light/dark band rhythm."
+
+[[group]]
+id = "first-screen"
+about = "What the opening viewport promises and shows before the visitor scrolls."
+
+[[group]]
+id = "sections"
+about = "How sections arrange spatially, their vertical rhythm, section count, and small-screen composition shifts."
+
+[[group]]
+id = "chrome"
+about = "What repeats on every page across the header, side columns, and footer."
+
+[[group]]
+id = "actions-and-proof"
+about = "How calls to act are placed and capped, and what serves as credible evidence."
+
+[[group]]
+id = "media-and-code"
+about = "How much visual media appears, where it sits in body sections, and how code is treated."
+
+[[group]]
+id = "delivery"
+about = "Transfer weight, client JavaScript model, webfont delivery, shared-link cards, and machine-readable views."
+
+# ---- Group 1: essence ----
+
+[[field]]
+id = "character"
+group = "essence"
+about = "The few adjectives that fit this web composition, strongest first (for example calm, direct, editorial, utilitarian)."
+type = "list"
+identity = true
+check = "model"
+source = ["anthropic-frontend", "openai-frontend", "v0-prompting"]
+
+[[field]]
+id = "signature"
+group = "essence"
+about = "The one compositional move by which a person recognises this web design among a hundred (for example centred headline over a dark terminal demo with no JavaScript)."
+type = "text"
+identity = true
+check = "person"
+source = ["anthropic-frontend", "nng-visual-hierarchy"]
+
+[[field]]
+id = "never"
+group = "essence"
+about = "Compositional patterns or habits this web design must never use (for example multi-column footer clutter, hero sliders, pop-up overlays)."
+type = "list"
+identity = true
+check = "model"
+source = ["anthropic-frontend", "openai-frontend"]
+
+# ---- Group 2: frame ----
+
+[[field]]
+id = "look"
+group = "frame"
+about = "Look entry (cdsl) supplying colour roles, base polarity, typefaces, type scale, corners, borders, elevation, and spacing."
+type = "ref"
+category = "look"
+identity = true
+check = "model"
+source = ["anthropic-frontend"]
+
+[[field]]
+id = "ui"
+group = "frame"
+about = "UI entry (cdsu) supplying navigation kind, grouping, density, runtime appearance switching, narrow-layout reflow, controls, focus indicator, target size, and reduced motion."
+type = "ref"
+category = "ui"
+identity = true
+check = "model"
+source = ["openai-frontend", "starlight-config", "docusaurus"]
+
+[[field]]
+id = "outline"
+group = "frame"
+about = "Optional outline entry (cdso) ordering the rhetorical parts and progression when pages follow a fixed section sequence."
+type = "ref"
+category = "outline"
+identity = false
+check = "model"
+source = ["diataxis"]
+
+[[field]]
+id = "page-role"
+group = "frame"
+about = "Primary job the page serves on the web, governing opening emphasis, navigation chrome, and proof (sublevels may adapt this per page kind within one site family)."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["schema-webpage", "diataxis", "openai-frontend", "v0-prompting"]
+values = [
+  { id = "landing", about = "home or campaign page introducing an offer and routing visitors onward" },
+  { id = "product", about = "dedicated page explaining one tool, module, or product with proof and setup" },
+  { id = "docs", about = "documentation page for tutorials, how-to guides, reference, or explanation" },
+  { id = "article", about = "blog post, essay, changelog, or long-form reading piece" },
+  { id = "directory", about = "index or catalogue listing and filtering sibling items" },
+  { id = "profile", about = "personal or organisation overview page" },
+]
+
+[[field]]
+id = "content-width"
+group = "frame"
+about = "Maximum width of the main page container in CSS pixels on wide viewports (such as 960 px or 1180 px). Omit (or list in clear in a sublevel) for fluid full-bleed layouts with no container cap."
+type = "number"
+unit = "px"
+min = 320
+identity = false
+check = "code"
+source = ["tailwind-maxwidth"]
+
+[[field]]
+id = "measure"
+group = "frame"
+about = "Target line-length range in characters (including spaces) for running prose columns inside the page container (45-90 in Butterick, under 80 in Anthropic)."
+type = "range"
+unit = "characters"
+min = 1
+identity = false
+check = "code"
+source = ["butterick-measure", "anthropic-frontend"]
+
+[[field]]
+id = "band-polarity"
+group = "frame"
+about = "How light and dark grounds behave across vertical sections of a single page (runtime light/dark switching belongs to ui.appearance; base polarity belongs to look.polarity)."
+type = "choice"
+open = true
+identity = true
+check = "model"
+source = ["css-color-adjust", "anthropic-frontend"]
+values = [
+  { id = "uniform", about = "every section uses the active look ground polarity" },
+  { id = "alternating", about = "adjacent bands step gently between ground and surface-alt within one polarity" },
+  { id = "contrasting-bands", about = "selected bands invert into dark or light contrast sheets within the same page" },
+  { id = "hero-only-dark", about = "dark opening hero band followed by light body sections" },
+]
+
+# ---- Group 3: first-screen ----
+
+[[field]]
+id = "hero-layout"
+group = "first-screen"
+about = "Spatial composition of the opening screen before scrolling. When none, omit (or list in clear in a sublevel) hero-promise, hero-anchor, and fold-peek."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["nng-fold", "anthropic-frontend", "openai-frontend"]
+values = [
+  { id = "split", about = "opening copy and actions on one side beside a visual, diagram, or demo" },
+  { id = "stacked-centre", about = "centred headline, promise, and actions stacked above an optional visual or demo" },
+  { id = "stacked-left", about = "flush-left headline, promise, and actions stacked above content" },
+  { id = "full-bleed", about = "edge-to-edge image or interactive scene behind opening copy" },
+  { id = "minimal-title", about = "compact title and summary leading directly into body content or docs" },
+  { id = "none", about = "no hero band; starts directly with the main content or index" },
+]
+
+[[field]]
+id = "hero-promise"
+group = "first-screen"
+about = "What the primary opening headline states in the first screen (distinct from prose tone in cdst). Omit (or list in clear in a sublevel) when hero-layout is none."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["nng-fold", "openai-frontend"]
+values = [
+  { id = "outcome", about = "concrete capability, scope, or problem solved" },
+  { id = "identity", about = "literal product, brand, or person name with supporting role in subcopy" },
+  { id = "question", about = "framing question or thesis statement" },
+  { id = "headline-only", about = "article or reference page title with optional date or section label" },
+]
+
+[[field]]
+id = "hero-anchor"
+group = "first-screen"
+about = "Primary visual or functional centerpiece shown inside the first screen. Omit (or list in clear in a sublevel) when hero-layout is none."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["anthropic-frontend", "openai-frontend", "nng-fold"]
+values = [
+  { id = "none", about = "typography and whitespace only; no visual centerpiece in the hero" },
+  { id = "terminal-demo", about = "command-line or code terminal block showing real commands and output" },
+  { id = "product-ui", about = "real interface screenshot or live interactive preview" },
+  { id = "diagram", about = "system or architecture graphic" },
+  { id = "photograph", about = "photograph showing the real subject, place, or object" },
+  { id = "video", about = "embedded product video, loop, or showreel" },
+  { id = "illustration", about = "drawn or rendered graphic illustration" },
+  { id = "ambient-canvas", about = "subtle animated or generative backdrop behind typography" },
+]
+
+[[field]]
+id = "fold-peek"
+group = "first-screen"
+about = "How the bottom of the opening viewport signals continuation below the fold. Omit (or list in clear in a sublevel) when hero-layout is none."
+type = "choice"
+open = false
+identity = false
+check = "model"
+source = ["nng-fold", "nng-scroll", "openai-frontend"]
+values = [
+  { id = "next-section", about = "the next section or proof strip remains visibly peeking at the bottom of the first viewport" },
+  { id = "scroll-cue", about = "explicit scroll indicator or link when the hero fills the viewport" },
+  { id = "self-contained", about = "opening screen fills the frame cleanly without a peek or cue" },
+]
+
+# ---- Group 4: sections ----
+
+[[field]]
+id = "section-flow"
+group = "sections"
+about = "Spatial layout pattern used by body sections down the page (whether section order is locked or flexible belongs to outline in cdso and words.md)."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["html-sections", "nng-fpattern", "openai-frontend"]
+values = [
+  { id = "stacked-bands", about = "horizontal sections stacked sequentially down the page" },
+  { id = "continuous-prose", about = "single flowing document divided by headings rather than separate bands" },
+  { id = "multi-column", about = "multi-column editorial, index, or newspaper grid across the page" },
+  { id = "bento-grid", about = "asymmetric multi-panel grid cards composing the page body" },
+]
+
+[[field]]
+id = "section-rhythm"
+group = "sections"
+about = "Vertical spacing cadence and density between major page sections (component packing density belongs to cdsu.density)."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["nng-scroll", "openai-frontend"]
+values = [
+  { id = "tight", about = "compact vertical gaps putting multiple headings or controls in one screenful" },
+  { id = "balanced", about = "clear section separation without full-viewport voids" },
+  { id = "spacious", about = "generous vertical padding giving each band room to breathe" },
+  { id = "paged-sheets", about = "each major band takes near-viewport height, supporting presentation or print parity" },
+]
+
+[[field]]
+id = "section-budget"
+group = "sections"
+about = "Target minimum and maximum number of main body sections between header and footer."
+type = "range"
+min = 1
+identity = false
+check = "code"
+source = ["nng-scroll", "html-sections"]
+
+[[field]]
+id = "small-screen"
+group = "sections"
+about = "Intentional composition changes on narrow mobile viewports beyond ui.narrow-layout's column/drawer collapse and WCAG reflow; leave empty when mobile preserves full desktop order and density."
+type = "choices"
+open = true
+identity = false
+check = "model"
+source = ["wcag-reflow"]
+values = [
+  { id = "visual-first", about = "hero visual moves ahead of opening text when stacked on narrow screens" },
+  { id = "copy-first", about = "opening copy leads ahead of the hero visual when stacked" },
+  { id = "trim-secondary", about = "hides secondary labels, decorative backdrops, or low-priority footer items on narrow screens" },
+  { id = "unstick-header", about = "releases a sticky or hide-on-scroll header to static flow on small viewports" },
+  { id = "collapse-sidebars", about = "tucks desktop sidebars into an inline disclosure or mobile drawer" },
+  { id = "compact-rhythm", about = "tightens vertical section padding on small viewports compared to desktop" },
+]
+
+# ---- Group 5: chrome ----
+
+[[field]]
+id = "header-behaviour"
+group = "chrome"
+about = "Scroll behaviour of the repeating site header (banner landmark). When none, leave header-slots empty or omit it."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["html-sections", "aria-landmarks", "docusaurus"]
+values = [
+  { id = "static", about = "sits at the top of the document and scrolls away with the page" },
+  { id = "sticky", about = "remains pinned at the top edge during scroll" },
+  { id = "hide-on-scroll", about = "hides while scrolling down and reappears on upward scroll (Docusaurus hideOnScroll)" },
+  { id = "none", about = "no repeating top header bar" },
+]
+
+[[field]]
+id = "header-slots"
+group = "chrome"
+about = "Elements placed inside the repeating top header (header calls to act belong to cta-placement); include theme-toggle only when ui.appearance is user-toggle, and leave empty when header-behaviour is none."
+type = "choices"
+open = true
+identity = false
+check = "model"
+source = ["aria-landmarks", "starlight-config", "starlight-i18n", "docusaurus", "schema-breadcrumbs"]
+values = [
+  { id = "brand-mark", about = "site name or mark linking to the home page" },
+  { id = "nav-links", about = "primary navigation links" },
+  { id = "breadcrumbs", about = "hierarchical parent trail below or beside the main bar" },
+  { id = "family-switcher", about = "dropdown or modal listing sibling projects or sites" },
+  { id = "language-switcher", about = "locale or language selector" },
+  { id = "search", about = "site search trigger or input" },
+  { id = "theme-toggle", about = "light/dark polarity switch" },
+  { id = "view-mode", about = "switcher between reading, presentation, or print modes" },
+]
+
+[[field]]
+id = "sidebars"
+group = "chrome"
+about = "Persistent side columns flanking main content on wide screens (complementary or navigation landmarks); [\"none\"] stands alone and may not be combined with other values."
+type = "choices"
+open = true
+identity = false
+check = "model"
+source = ["aria-landmarks", "starlight-config", "docusaurus"]
+values = [
+  { id = "none", about = "single main column with no persistent sidebars" },
+  { id = "site-tree", about = "left navigation tree across pages of the site" },
+  { id = "toc", about = "right on-this-page heading outline" },
+  { id = "metadata-rail", about = "side rail holding author, dates, tags, or quick links" },
+]
+
+[[field]]
+id = "footer-layout"
+group = "chrome"
+about = "Visual weight and structure of the repeating bottom footer (contentinfo landmark)."
+type = "choice"
+open = true
+identity = true
+check = "model"
+source = ["html-sections", "aria-landmarks", "docusaurus", "starlight-config"]
+values = [
+  { id = "none", about = "no page footer" },
+  { id = "colophon", about = "compact single-strip or centred colophon with concise links and imprint" },
+  { id = "split-strip", about = "single-row bar splitting imprint/meta on one side and links on the other" },
+  { id = "multi-column", about = "multi-column link directory above an imprint row" },
+  { id = "card-band", about = "full-width closing band pairing next actions or contact with the imprint" },
+]
+
+[[field]]
+id = "footer-slots"
+group = "chrome"
+about = "Repeating items carried inside the footer; leave empty when footer-layout is none."
+type = "choices"
+open = true
+identity = false
+check = "model"
+source = ["aria-landmarks", "starlight-config", "starlight-i18n", "docusaurus", "nng-trust"]
+values = [
+  { id = "nav-links", about = "secondary or mirrored site links" },
+  { id = "prev-next", about = "previous and next page sequence links" },
+  { id = "family-links", about = "links to sibling pages or projects" },
+  { id = "language-switcher", about = "locale or language selector" },
+  { id = "theme-toggle", about = "light/dark polarity switch placed in the footer" },
+  { id = "social", about = "external social profile links" },
+  { id = "contact", about = "author or support contact channels" },
+  { id = "legal", about = "licence, privacy, or legal imprint" },
+  { id = "source-link", about = "repository, releases, issues, or edit-page link" },
+  { id = "feed-link", about = "RSS or Atom subscription link" },
+  { id = "machine-endpoint", about = "link to machine-readable JSON, llms.txt, or MCP endpoint" },
+  { id = "colophon-note", about = "brief build, revision, or last-updated note" },
+]
+
+# ---- Group 6: actions-and-proof ----
+
+[[field]]
+id = "cta-placement"
+group = "actions-and-proof"
+about = "Where calls to act appear across the page; [\"none\"] stands alone and may not be combined with other values."
+type = "choices"
+open = true
+identity = false
+check = "model"
+source = ["nng-fold", "uswds-button"]
+values = [
+  { id = "none", about = "no call-to-action buttons" },
+  { id = "hero", about = "primary action inside the opening screen" },
+  { id = "header", about = "persistent compact action in the top header" },
+  { id = "inline-sections", about = "contextual action inside middle sections such as install or try" },
+  { id = "closing-band", about = "final call to act near the bottom of the page" },
+]
+
+[[field]]
+id = "cta-cap"
+group = "actions-and-proof"
+about = "Maximum number of competing primary action buttons shown in a single CTA cluster or section (0 when cta-placement is [\"none\"]). Set 1 when pairing one primary button with subdued secondary buttons or links."
+type = "number"
+unit = "primary actions per cluster"
+min = 0
+identity = false
+check = "model"
+source = ["uswds-button", "nng-visual-hierarchy"]
+
+[[field]]
+id = "proof-kinds"
+group = "actions-and-proof"
+about = "What serves as credible evidence on the page (NN/g trustworthiness factors); [\"none\"] stands alone and may not be combined with other values."
+type = "choices"
+open = true
+identity = false
+check = "model"
+source = ["nng-trust", "anthropic-frontend", "openai-frontend"]
+values = [
+  { id = "none", about = "no separate proof or credibility blocks" },
+  { id = "live-output", about = "real terminal commands, playground, or interactive output" },
+  { id = "source-evidence", about = "quoted source phrases, commit revisions, or links to reproducible checks" },
+  { id = "architecture", about = "system explanation or technical diagram showing how it works" },
+  { id = "metrics", about = "concrete measurements or benchmark numbers" },
+  { id = "comparison", about = "before-and-after or alternative comparison table" },
+  { id = "testimonials", about = "attributed quotes or case notes from real users" },
+  { id = "logos", about = "ecosystem, user, or partner marks" },
+  { id = "author-card", about = "named maintainer or author card with direct contact" },
+]
+
+# ---- Group 7: media-and-code ----
+
+[[field]]
+id = "visual-share"
+group = "media-and-code"
+about = "How much visual media (pictures, screenshots, diagrams) the page carries relative to text."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["openai-frontend", "anthropic-frontend"]
+values = [
+  { id = "none", about = "purely typographic and structural; no pictures or diagrams" },
+  { id = "sparse", about = "one focal visual or diagram while text carries the page" },
+  { id = "balanced", about = "visuals or diagrams accompany key sections" },
+  { id = "visual-led", about = "large pictures or scenes lead almost every band" },
+]
+
+[[field]]
+id = "visual-placement"
+group = "media-and-code"
+about = "How pictures and diagrams sit inside body sections below the hero (hero placement is set by hero-layout); [\"none\"] stands alone and may not be combined with other values."
+type = "choices"
+open = true
+identity = false
+check = "model"
+source = ["openai-frontend", "nng-fpattern"]
+values = [
+  { id = "none", about = "no visuals inside body sections" },
+  { id = "inline-figure", about = "framed figures inline inside the prose or section column" },
+  { id = "split-column", about = "visual in one column paired consistently with text beside it" },
+  { id = "alternating-splits", about = "visual and text columns swap sides from band to band" },
+  { id = "full-bleed-band", about = "edge-to-edge visual spanning the full viewport width" },
+  { id = "card-grid", about = "thumbnails or diagrams inside repeated grid cards" },
+]
+
+[[field]]
+id = "code-role"
+group = "media-and-code"
+about = "How code snippets or terminal blocks sit inside body sections below the hero (hero terminal/code anchoring belongs to hero-anchor)."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["diataxis", "anthropic-frontend"]
+values = [
+  { id = "none", about = "no code blocks or terminal snippets in body sections" },
+  { id = "install-block", about = "dedicated setup or install snippet section" },
+  { id = "prose-interleaved", about = "code blocks and reference snippets interleaved throughout prose" },
+  { id = "side-column", about = "persistent example or code column alongside explanation prose" },
+]
+
+# ---- Group 8: delivery ----
+
+[[field]]
+id = "weight-budget"
+group = "delivery"
+about = "Maximum compressed initial transfer weight for the page in kilobytes (HTML, CSS, JS, critical fonts, and initial visuals; web.dev cites 170 KB critical-path baseline)."
+type = "number"
+unit = "KB transferred"
+min = 0
+identity = false
+check = "code"
+source = ["webdev-budgets", "webdev-vitals"]
+
+[[field]]
+id = "script-budget"
+group = "delivery"
+about = "Client-side JavaScript architecture on delivered pages."
+type = "choice"
+open = true
+identity = true
+check = "model"
+source = ["astro-islands", "webdev-budgets"]
+values = [
+  { id = "zero-js", about = "pure HTML and CSS with native browser controls; zero client JavaScript" },
+  { id = "minimal-islands", about = "static HTML with small progressive scripts scoped to isolated interactive controls or islands" },
+  { id = "hydrated-app", about = "full client-side application bundle or rich interactive canvas" },
+]
+
+[[field]]
+id = "font-loading"
+group = "delivery"
+about = "How webfonts named in look are served to visitors."
+type = "choice"
+open = false
+identity = false
+check = "code"
+source = ["webdev-fonts", "webdev-budgets"]
+values = [
+  { id = "system-only", about = "OS and system font stacks only; zero webfont downloads" },
+  { id = "self-hosted", about = "font files served from the same origin with no third-party font hosts" },
+  { id = "external-cdn", about = "loaded from a third-party font CDN" },
+]
+
+[[field]]
+id = "share-card"
+group = "delivery"
+about = "How a shared link previews via Open Graph and card meta tags (og:title, og:description, og:image, twitter:card)."
+type = "choice"
+open = true
+identity = false
+check = "code"
+source = ["ogp", "nextjs-og", "docusaurus"]
+values = [
+  { id = "large-card", about = "wide preview image with title and description (twitter:card summary_large_image)" },
+  { id = "summary-only", about = "compact title, description, and small square mark" },
+  { id = "article-card", about = "article metadata (og:type article, author, date) with preview image" },
+  { id = "minimal", about = "HTML title and meta description only; no Open Graph image" },
+]
+
+[[field]]
+id = "machine-views"
+group = "delivery"
+about = "Machine-readable counterparts published alongside the HTML page; [\"none\"] stands alone and may not be combined with other values."
+type = "choices"
+open = true
+identity = false
+check = "code"
+source = ["sitemaps", "rss-spec", "schema-jsonld", "llmstxt", "mcp-intro"]
+values = [
+  { id = "none", about = "HTML pages only" },
+  { id = "rss-atom", about = "RSS or Atom syndication feed" },
+  { id = "sitemap", about = "XML sitemap for crawlers" },
+  { id = "json-ld", about = "Schema.org JSON-LD structured data embedded in head" },
+  { id = "llms-txt", about = "plain-text or Markdown summary endpoint for language models" },
+  { id = "mcp-endpoint", about = "Model Context Protocol endpoint serving structured page facts" },
+  { id = "markdown-twin", about = "raw Markdown or MDX source served alongside HTML" },
+]
+
+# ---- Sources ----
+
+[[source]]
+id = "html-sections"
+title = "HTML Living Standard — 4.3 Sections (WHATWG)"
+url = "https://html.spec.whatwg.org/multipage/sections.html"
+about = "Semantic page structure elements: body, article, section, nav, aside, header, footer, and headings."
+
+[[source]]
+id = "aria-landmarks"
+title = "WAI-ARIA Authoring Practices Guide: Landmark Regions — General Principles"
+url = "https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/examples/general-principles.html"
+about = "Top-level structural page regions: banner, navigation, main, complementary, and contentinfo."
+
+[[source]]
+id = "wcag-reflow"
+title = "WCAG 2.2 Understanding SC 1.4.10: Reflow"
+url = "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html"
+about = "Reflowing vertical pages at 320 CSS pixels without two-dimensional page scrolling."
+
+[[source]]
+id = "css-color-adjust"
+title = "W3C CSS Color Adjustment Module Level 1"
+url = "https://www.w3.org/TR/css-color-adjust-1/"
+about = "Color schemes, prefers-color-scheme, and print-color-adjust."
+
+[[source]]
+id = "ogp"
+title = "The Open Graph protocol"
+url = "https://ogp.me/"
+about = "Standard link-preview metadata properties: og:title, og:type, og:image, og:url, og:description, and og:site_name."
+
+[[source]]
+id = "nextjs-og"
+title = "Next.js Docs: generateMetadata"
+url = "https://nextjs.org/docs/app/api-reference/functions/generate-metadata"
+about = "Open Graph metadata and twitter:card values including summary_large_image (MIT)."
+
+[[source]]
+id = "schema-webpage"
+title = "Schema.org: WebPage"
+url = "https://schema.org/WebPage"
+about = "Structured web page vocabulary: breadcrumb, mainContentOfPage, primaryImageOfPage, and lastReviewed (CC-BY-SA 3.0)."
+
+[[source]]
+id = "schema-breadcrumbs"
+title = "Schema.org: BreadcrumbList"
+url = "https://schema.org/BreadcrumbList"
+about = "Ordered hierarchy of linked ancestor pages leading to the current page (CC-BY-SA 3.0)."
+
+[[source]]
+id = "schema-jsonld"
+title = "Schema.org: Getting Started"
+url = "https://schema.org/docs/gs.html"
+about = "Publishing Schema.org vocabulary in web pages via JSON-LD, Microdata, or RDFa (CC-BY-SA 3.0)."
+
+[[source]]
+id = "webdev-vitals"
+title = "web.dev: Web Vitals"
+url = "https://web.dev/articles/vitals"
+about = "Core Web Vitals user-experience metrics: LCP (<= 2.5 s), INP (<= 200 ms), and CLS (<= 0.1) (CC-BY 4.0)."
+
+[[source]]
+id = "webdev-budgets"
+title = "web.dev: Performance budgets 101"
+url = "https://web.dev/articles/performance-budgets-101"
+about = "Page weight, critical-path 170 KB baseline, image/script/font counts and sizes, and HTTP request budgets (CC-BY 4.0)."
+
+[[source]]
+id = "webdev-fonts"
+title = "web.dev: Best practices for fonts"
+url = "https://web.dev/articles/font-best-practices"
+about = "Webfont loading impact on FCP/LCP/CLS and self-hosted vs third-party font delivery (CC-BY 4.0)."
+
+[[source]]
+id = "astro-islands"
+title = "Astro Docs: Islands architecture"
+url = "https://docs.astro.build/en/concepts/islands/"
+about = "Static HTML pages with small selective JavaScript islands contrasted with full client-hydrated bundles (MIT)."
+
+[[source]]
+id = "nng-fold"
+title = "Nielsen Norman Group: The Fold Manifesto — Why the Page Fold Still Matters"
+url = "https://www.nngroup.com/articles/page-fold-manifesto/"
+about = "Interaction cost of above-the-fold vs below-the-fold content and encouraging scroll with an immediate promise."
+
+[[source]]
+id = "nng-scroll"
+title = "Nielsen Norman Group: Scrolling and Attention"
+url = "https://www.nngroup.com/articles/scrolling-and-attention/"
+about = "Eyetracking attention across screenfuls (57% above the fold, 74% in the first two screenfuls) and avoiding false floors."
+
+[[source]]
+id = "nng-fpattern"
+title = "Nielsen Norman Group: F-Shaped Pattern of Reading on the Web"
+url = "https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content/"
+about = "Web scanning patterns and layout formatting that prevents careless skimming."
+
+[[source]]
+id = "nng-trust"
+title = "Nielsen Norman Group: Trustworthiness in Web Design — 4 Credibility Factors"
+url = "https://www.nngroup.com/articles/trustworthy-design/"
+about = "Design quality, up-front disclosure, comprehensive current content, and connection to the rest of the web."
+
+[[source]]
+id = "nng-visual-hierarchy"
+title = "Nielsen Norman Group: Visual Hierarchy in UX — Definition"
+url = "https://www.nngroup.com/articles/visual-hierarchy-ux-definition/"
+about = "Guiding viewer attention via colour, contrast, scale, grouping, and the squint test."
+
+[[source]]
+id = "uswds-button"
+title = "U.S. Web Design System (USWDS): Button"
+url = "https://designsystem.digital.gov/components/button/"
+about = "Distinguishing one primary action style, pairing with outline/link secondary actions, and avoiding too many buttons on a page."
+
+[[source]]
+id = "butterick-measure"
+title = "Butterick's Practical Typography: Line length"
+url = "https://practicaltypography.com/line-length.html"
+about = "Target 45-90 characters per line for comfortable reading."
+
+[[source]]
+id = "diataxis"
+title = "Diátaxis: A systematic approach to technical documentation authoring"
+url = "https://diataxis.fr/"
+about = "Four documentation modes (tutorials, how-to guides, reference, explanation) shaping page structure."
+
+[[source]]
+id = "starlight-config"
+title = "Astro Starlight: Configuration Reference"
+url = "https://starlight.astro.build/reference/configuration/"
+about = "Static documentation site configuration: title, description, locales, social, editLink, sidebar, tableOfContents, lastUpdated, pagination, credits, and head (MIT)."
+
+[[source]]
+id = "starlight-i18n"
+title = "Astro Starlight: Internationalization (i18n)"
+url = "https://starlight.astro.build/guides/i18n/"
+about = "Multilingual routing, RTL support, and language selector configuration (MIT)."
+
+[[source]]
+id = "docusaurus"
+title = "Docusaurus: Theme configuration"
+url = "https://docusaurus.io/docs/api/themes/configuration"
+about = "Navbar (including hideOnScroll), sidebar, footer columns, colorMode switching, and default og:image / twitter:image metadata (MIT)."
+
+[[source]]
+id = "tailwind-maxwidth"
+title = "Tailwind CSS: max-width"
+url = "https://tailwindcss.com/docs/max-width"
+about = "Standard container max-width stops from 256 px to 1280 px (MIT)."
+
+[[source]]
+id = "sitemaps"
+title = "sitemaps.org: Sitemaps XML format"
+url = "https://www.sitemaps.org/protocol.html"
+about = "XML sitemap protocol (<urlset>, <url>, <loc>) for listing site pages."
+
+[[source]]
+id = "rss-spec"
+title = "RSS Advisory Board: RSS 2.0 Specification"
+url = "https://www.rssboard.org/rss-specification"
+about = "XML web content syndication format (<rss version=\"2.0\">)."
+
+[[source]]
+id = "llmstxt"
+title = "The /llms.txt file (v2.1)"
+url = "https://llmstxt.org/"
+about = "Adding a /llms.txt Markdown summary file to websites for language-model consumption."
+
+[[source]]
+id = "mcp-intro"
+title = "Model Context Protocol: Introduction"
+url = "https://modelcontextprotocol.io/docs/getting-started/intro"
+about = "Open protocol for exposing structured data sources and tools to AI applications."
+
+[[source]]
+id = "anthropic-frontend"
+title = "Anthropic: Frontend Design Skill"
+url = "https://raw.githubusercontent.com/anthropics/skills/main/skills/frontend-design/SKILL.md"
+about = "Hero opening choice, < 80-character prose measure, purposeful visual structure, and avoiding generic SaaS-card defaults."
+
+[[source]]
+id = "openai-frontend"
+title = "OpenAI API: Frontend prompt instructions"
+url = "https://developers.openai.com/api/docs/guides/frontend-prompt.md"
+about = "Role-tailored layout, hero fold peek, H1 identity vs supporting copy, unframed bands vs cards, and layout stability."
+
+[[source]]
+id = "v0-prompting"
+title = "Vercel: How to prompt v0"
+url = "https://vercel.com/blog/how-to-prompt-v0"
+about = "Specifying product surface, context of use, and platform/tone/layout constraints."

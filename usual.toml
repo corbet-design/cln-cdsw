@@ -1,0 +1,73 @@
+# What counts when no entry, no style and no word sets a field. An entry changes any of it.
+contract = 1
+
+[web]
+page-role = "product"
+content-width = 960
+measure = [45, 80]
+band-polarity = "uniform"
+hero-layout = "split"
+hero-promise = "outcome"
+hero-anchor = "none"
+fold-peek = "next-section"
+section-flow = "stacked-bands"
+section-rhythm = "balanced"
+header-behaviour = "static"
+header-slots = ["brand-mark", "nav-links"]
+sidebars = ["none"]
+footer-layout = "split-strip"
+footer-slots = ["source-link", "legal", "family-links"]
+cta-placement = ["hero"]
+proof-kinds = ["source-evidence"]
+visual-share = "sparse"
+visual-placement = ["inline-figure"]
+code-role = "install-block"
+script-budget = "zero-js"
+font-loading = "system-only"
+share-card = "large-card"
+machine-views = ["sitemap", "json-ld", "llms-txt", "mcp-endpoint", "markdown-twin"]
+
+# What a page on the web wants of a look, of ui and of motion, instead of what is usual there.
+# The faces are the ones the reader's machine has, because font-loading is system-only.
+[look]
+ink = "#1a202c"
+ink-muted = "#5a6577"
+accent = "#0071a8"
+border = "#e2e8f0"
+info = "#0284c7"
+success = "#15803d"
+danger = "#b91c1c"
+display-face = ["system-ui", "-apple-system", "sans-serif"]
+body-face = ["system-ui", "-apple-system", "sans-serif"]
+mono-face = ["ui-monospace", "monospace"]
+line-height = 1.6
+tracking-display = -0.02
+radius = 10
+
+[dark.look]
+ground = "#0b1120"
+surface = "#111827"
+surface-alt = "#1e293b"
+ink = "#e2e8f0"
+ink-muted = "#8892a6"
+accent = "#318dc5"
+accent-ink = "#0b1120"
+border = "#1f2937"
+
+[ui]
+navigation = "top-bar"
+grouping = "bands"
+signifiers = "explicit"
+appearance = "system"
+narrow-layout = "drawer-and-stack"
+target-size = 24
+reduced-motion = "opacity-only"
+
+[motion]
+move-duration = [160, 240]
+stagger = 40
+
+[graphic]
+stroke-width = 1.5
+number-format = "plain"
+canvas-ground = "transparent"

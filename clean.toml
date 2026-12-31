@@ -1,4 +1,5 @@
 # What this clean repository allows and what stays empty here.
-folders = [".", ".ci", "LICENSES"]
-types = ["md", "sh", "toml", "txt"]
-works = ["context", "exemplars", "rules"]
+folders = [".", "tools", "LICENSES"]
+# By name: other files at the root (the map of the older folders) are content.
+types = ["README.md", "guide.md", "form.toml", "usual.toml", "clean.toml", "REUSE.toml", "LICENSE.md", "SECURITY.md", "rules-parse.sh", "LGPL-3.0-only.txt", "LGPL-3.0-linking-exception.txt"]
+works = ["context", "entries", "exemplars", "rules", "shared"]
